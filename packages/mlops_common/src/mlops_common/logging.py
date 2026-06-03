@@ -18,6 +18,13 @@ LogKind = Literal["inference", "feedback", "error", "system"]
 _VALID_KINDS: set[str] = {"inference", "feedback", "error", "system"}
 
 LogLevel = Literal["info", "warn", "error"]
+_VALID_LEVELS: set[str] = {"info", "warn", "error"}
+
+# Framework-injected fields. Callers passing any of these via **fields
+# would silently corrupt BQ partitioning (ts) or routing (service, kind)
+# — see spec §8.1. `kind` and `level` are blocked by the function signature;
+# the rest are blocked by an explicit check inside log_event.
+_RESERVED_FIELDS: frozenset[str] = frozenset({"ts", "service", "service_version", "kind", "level"})
 
 
 @dataclass
@@ -50,6 +57,11 @@ def log_event(kind: str, *, level: LogLevel = "info", **fields: Any) -> None:
     """
     if kind not in _VALID_KINDS:
         raise ValueError(f"unknown log kind {kind!r}; expected one of {sorted(_VALID_KINDS)}")
+    if level not in _VALID_LEVELS:
+        raise ValueError(f"unknown log level {level!r}; expected one of {sorted(_VALID_LEVELS)}")
+    collisions = _RESERVED_FIELDS.intersection(fields)
+    if collisions:
+        raise ValueError(f"cannot override mandatory log fields: {sorted(collisions)}")
     if _config is None:
         raise RuntimeError("logging not configured; call mlops_common.logging.configure() first")
     payload: dict[str, Any] = {
@@ -58,8 +70,8 @@ def log_event(kind: str, *, level: LogLevel = "info", **fields: Any) -> None:
         "service_version": _config.service_version,
         "kind": kind,
         "level": level,
+        **fields,
     }
-    payload.update(fields)
     line = json.dumps(payload, default=_strict_default)
     _config.stream.write(line + "\n")
     _config.stream.flush()

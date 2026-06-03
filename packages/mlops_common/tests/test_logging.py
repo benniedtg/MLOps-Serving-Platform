@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import io
 import json
+from datetime import datetime
 from typing import Any, cast
 
 import pytest
 
+import mlops_common.logging as _logging_module
 from mlops_common.logging import LogConfig, configure, log_event
 
 
@@ -30,9 +32,11 @@ def _last_line(buf: io.StringIO) -> dict[str, Any]:
 class TestLogEvent:
     def test_emits_single_json_line(self, buf: io.StringIO) -> None:
         log_event("inference", request_id="r1")
-        line = _last_line(buf)
-        assert line["kind"] == "inference"
-        assert line["request_id"] == "r1"
+        lines = buf.getvalue().splitlines()
+        assert len(lines) == 1, f"expected 1 line, got {len(lines)}: {lines!r}"
+        payload = json.loads(lines[0])
+        assert payload["kind"] == "inference"
+        assert payload["request_id"] == "r1"
 
     def test_mandatory_fields_present(self, buf: io.StringIO) -> None:
         log_event("inference", request_id="r1")
@@ -49,7 +53,11 @@ class TestLogEvent:
     def test_ts_is_iso8601_utc(self, buf: io.StringIO) -> None:
         log_event("system")
         line = _last_line(buf)
-        assert line["ts"].endswith("Z")
+        ts = line["ts"]
+        assert ts.endswith("Z"), f"ts must end with Z (UTC): {ts!r}"
+        parsed = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        assert parsed.tzinfo is not None
+        assert parsed.utcoffset().total_seconds() == 0  # type: ignore[union-attr]
 
     def test_default_level_is_info(self, buf: io.StringIO) -> None:
         log_event("system")
@@ -72,3 +80,19 @@ class TestLogEvent:
     def test_non_json_serializable_value_raises(self, buf: io.StringIO) -> None:
         with pytest.raises(TypeError):
             log_event("system", weird=object())
+
+    def test_unknown_level_rejected(self, buf: io.StringIO) -> None:
+        with pytest.raises(ValueError, match="unknown log level"):
+            log_event("system", level="DEBUG")  # type: ignore[arg-type]
+
+    @pytest.mark.parametrize("reserved", ["ts", "service", "service_version"])
+    def test_reserved_fields_cannot_be_overridden(self, buf: io.StringIO, reserved: str) -> None:
+        with pytest.raises(ValueError, match="cannot override mandatory log fields"):
+            log_event("inference", **{reserved: "SPOOFED"})  # type: ignore[arg-type]
+
+    def test_raises_runtime_error_when_not_configured(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(_logging_module, "_config", None)
+        with pytest.raises(RuntimeError, match="logging not configured"):
+            log_event("system")
