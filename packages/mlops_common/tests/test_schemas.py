@@ -64,15 +64,24 @@ class TestQueryResponse:
         assert r.variant == "a"
 
     def test_variant_must_be_a_or_b(self) -> None:
-        kw = dict(
-            answer="x", sources=[], request_id="r", variant="c",
-            embed_ms=1.0, retrieve_ms=1.0, generate_ms=1.0, total_ms=1.0,
-            prompt_tokens=1, completion_tokens=1, top_score=0.0,
-            refused=False, generation_perplexity=1.0,
-            index_version="v1", model_variant="c",
-        )
         with pytest.raises(ValidationError):
-            QueryResponse(**kw)
+            QueryResponse(
+                answer="x",
+                sources=[],
+                request_id="r",
+                variant="c",  # type: ignore[arg-type]
+                embed_ms=1.0,
+                retrieve_ms=1.0,
+                generate_ms=1.0,
+                total_ms=1.0,
+                prompt_tokens=1,
+                completion_tokens=1,
+                top_score=0.0,
+                refused=False,
+                generation_perplexity=1.0,
+                index_version="v1",
+                model_variant="c",
+            )
 
 
 class TestFeedbackEvent:
@@ -83,7 +92,7 @@ class TestFeedbackEvent:
 
     def test_rating_constrained(self) -> None:
         with pytest.raises(ValidationError):
-            FeedbackEvent(request_id="r1", rating="meh")
+            FeedbackEvent(request_id="r1", rating="meh")  # type: ignore[arg-type]
 
 
 class TestDriftMetric:
@@ -113,14 +122,17 @@ class TestDriftMetric:
 
 class TestReindexEvent:
     def test_success_status(self) -> None:
-        e = ReindexEvent(
-            run_id="r1", ts=datetime.now(UTC), version="v20260602", status="success"
-        )
+        e = ReindexEvent(run_id="r1", ts=datetime.now(UTC), version="v20260602", status="success")
         assert e.status == "success"
 
     def test_status_constrained(self) -> None:
         with pytest.raises(ValidationError):
-            ReindexEvent(run_id="r1", ts=datetime.now(UTC), version="v1", status="weird")
+            ReindexEvent(
+                run_id="r1",
+                ts=datetime.now(UTC),
+                version="v1",
+                status="weird",  # type: ignore[arg-type]
+            )
 
 
 class TestSmokeResult:

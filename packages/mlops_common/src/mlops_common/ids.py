@@ -17,12 +17,12 @@ def new_request_id() -> str:
 
 def hash_user_id(user_id: str) -> str:
     """Return sha256:<hex> for a user id. Raw user_id is never persisted."""
-    digest = hashlib.sha256(user_id.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(user_id.encode()).hexdigest()
     return f"sha256:{digest}"
 
 
 def variant_bucket(user_id: str, experiment_id: str) -> int:
     """Return a stable bucket in [0, 100) for (user_id, experiment_id)."""
-    payload = f"{user_id}:{experiment_id}".encode("utf-8")
+    payload = f"{user_id}:{experiment_id}".encode()
     digest = hashlib.sha256(payload).digest()
     return int.from_bytes(digest[:8], "big") % 100
