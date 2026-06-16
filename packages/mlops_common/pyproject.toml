@@ -5,8 +5,11 @@ description = "Shared types, logging, OTel, and PSI for the MLOps serving platfo
 requires-python = "==3.11.*"
 dependencies = [
     "pydantic>=2.8",
-    "opentelemetry-sdk>=1.27",
-    "opentelemetry-exporter-otlp>=1.27",
+    # Pin OTel minor — `_reset_for_tests` reaches into private symbols
+    # (`opentelemetry.util._once.Once`, `trace._TRACER_PROVIDER_SET_ONCE`,
+    # `trace._TRACER_PROVIDER`) that have no stability contract across minors.
+    "opentelemetry-sdk>=1.42,<1.43",
+    "opentelemetry-exporter-otlp>=1.42,<1.43",
     "numpy>=2.0",
     "scikit-learn>=1.5",
 ]

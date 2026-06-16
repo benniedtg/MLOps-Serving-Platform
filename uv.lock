@@ -245,8 +245,8 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
-    { name = "opentelemetry-exporter-otlp", specifier = ">=1.27" },
-    { name = "opentelemetry-sdk", specifier = ">=1.27" },
+    { name = "opentelemetry-exporter-otlp", specifier = ">=1.42,<1.43" },
+    { name = "opentelemetry-sdk", specifier = ">=1.42,<1.43" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "scikit-learn", specifier = ">=1.5" },
 ]
