@@ -1,6 +1,6 @@
 # MLOps Serving Platform
 
-> Portfolio MLOps platform that productionises an open-source legal-document Q&A LLM (DeepSeek-R1-Distill-Qwen-1.5B) on GCP with an A/B routing layer, drift detection, and a closed-loop reindex pipeline — all inside a $10–20/month budget.
+> MLOps platform that productionises an open-source legal-document Q&A LLM (DeepSeek-R1-Distill-Qwen-1.5B) on GCP with an A/B routing layer, drift detection, and a closed-loop reindex pipeline.
 
 [![ci](https://img.shields.io/badge/ci-pending-lightgrey)](.github/workflows/ci.yml)
 [![cost](https://img.shields.io/badge/monthly_cost-$2--8-blue)](docs/cost-report.md)
