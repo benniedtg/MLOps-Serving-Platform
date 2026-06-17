@@ -1,7 +1,7 @@
 # MLOps Serving Platform — make targets are the stable contract for developers.
 # Every command a developer runs day-to-day should be here.
 
-.PHONY: help install sync test lint typecheck fmt fmt-check coverage \
+.PHONY: help install sync test lint typecheck fmt fmt-check coverage ci \
         warm-up update-openapi-golden clean
 
 SHELL := /usr/bin/env bash
@@ -20,9 +20,11 @@ sync:  ## Sync the workspace lockfile to .venv
 test:  ## Run all unit tests with coverage gate
 	# Sprint 0 scope: only mlops_common ships. Extend with --cov=gateway etc.
 	# (or switch to --cov=packages --cov=services --cov=jobs) when services land.
+	# --cov-report=xml is emitted for the CI artifact upload; .gitignore'd locally.
 	uv run pytest \
 	    --cov=mlops_common \
 	    --cov-report=term-missing \
+	    --cov-report=xml \
 	    --cov-fail-under=95
 
 lint:  ## Run ruff lint
@@ -40,6 +42,8 @@ fmt-check:  ## Check formatting (CI mode — no writes)
 coverage:  ## Open coverage HTML report
 	uv run pytest --cov=mlops_common --cov-report=html
 	@echo "Open htmlcov/index.html"
+
+ci: lint fmt-check typecheck test  ## Run the full CI gate locally (lint + fmt-check + typecheck + test)
 
 warm-up:  ## Pre-demo cold-start tax burn (stub for Sprint 8)
 	@echo "warm-up not yet implemented — Sprint 8 will fire 3 throwaway queries through the staging Gateway"

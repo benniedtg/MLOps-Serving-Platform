@@ -1,7 +1,7 @@
 [project]
 name = "mlops-serving-platform"
 version = "0.0.1"
-description = "Portfolio MLOps serving platform — see docs/superpowers/specs/"
+description = "Portfolio MLOps platform: containerised LLM serving, A/B routing, drift detection, closed-loop reindex on GCP."
 readme = "README.md"
 requires-python = "==3.11.*"
 

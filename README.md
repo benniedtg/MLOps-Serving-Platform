@@ -3,7 +3,7 @@
 > MLOps platform that productionises an open-source legal-document Q&A LLM (DeepSeek-R1-Distill-Qwen-1.5B) on GCP with an A/B routing layer, drift detection, and a closed-loop reindex pipeline.
 
 [![ci](https://img.shields.io/badge/ci-pending-lightgrey)](.github/workflows/ci.yml)
-[![cost](https://img.shields.io/badge/monthly_cost-$2--8-blue)](docs/cost-report.md)
+[![cost](https://img.shields.io/badge/monthly_cost-$2--8-blue)](#)
 [![adr](https://img.shields.io/badge/adrs-13-purple)](docs/adr/)
 
 ---
@@ -47,11 +47,11 @@ docs/                      # ADRs, runbooks, architecture overview, cost report
 
 ## Sprint roadmap
 
-This project is built in 9 sprints. Current sprint: **0 — Foundations**.
+This project is built in 9 sprints. Current sprint: **1 — Bento Service**.
 
 | # | Sprint | Status |
 |---|---|---|
-| 0 | Foundations (`mlops_common`, ADRs, base CI) | in progress |
+| 0 | Foundations (`mlops_common`, ADRs, base CI) | complete |
 | 1 | Bento Service (BentoML + llama.cpp + RAG) | planned |
 | 2 | Gateway Service (FastAPI A/B router) | planned |
 | 3 | Demo UI (Vite + TS) | planned |

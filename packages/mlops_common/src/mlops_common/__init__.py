@@ -12,6 +12,12 @@ Submodule-only (intentionally not re-exported):
   - bq_schemas.{TABLES, dump_schemas}  — consumed by Terraform local-exec
   - psi.psi_from_distributions         — lower-level helper used by compute_psi_cluster
   - logging._reset_for_tests / otel._reset_for_tests — test-only hooks
+
+Cold-start cost: importing this package eagerly imports numpy + sklearn + pydantic
+(~1s on Cloud Run's smallest CPU). Acceptable for Bento and Drift Job (already
+paying 15-30s for the LLM and clustering work). Gateway is the most affected
+consumer; revisit in Sprint 2 if Cloud Run cold-start budget tightens — likely
+via PEP 562 `__getattr__` lazy-loading of `compute_psi_cluster`.
 """
 
 from mlops_common.ids import hash_user_id, new_request_id, variant_bucket
