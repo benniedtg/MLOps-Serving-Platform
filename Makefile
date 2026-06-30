@@ -11,11 +11,12 @@ help:  ## Show this help
 
 install:  ## Install uv deps + pre-commit hooks
 	@command -v uv >/dev/null 2>&1 || { echo "uv missing: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
-	uv sync
+	uv sync --all-packages
 	uv run pre-commit install
 
 sync:  ## Sync the workspace lockfile to .venv
-	uv sync
+	# --all-packages: root has no deps, so plain sync skips member runtime deps.
+	uv sync --all-packages
 
 test:  ## Run all unit tests with coverage gate
 	# Sprint 0 scope: only mlops_common ships. Extend with --cov=gateway etc.

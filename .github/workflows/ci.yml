@@ -32,7 +32,10 @@ jobs:
         run: uv python install 3.11
 
       - name: Sync workspace
-        run: uv sync --frozen
+        # --all-packages: install every workspace member + its runtime deps.
+        # The root project has no dependencies, so a plain sync would skip
+        # mlops_common's numpy/pydantic/scipy/otel and break mypy + pytest.
+        run: uv sync --frozen --all-packages
 
       - name: Ruff lint
         run: make lint
