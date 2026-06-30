@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-type-test:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.7.13"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync workspace
+        # --all-packages: install every workspace member + its runtime deps.
+        # The root project has no dependencies, so a plain sync would skip
+        # mlops_common's numpy/pydantic/scipy/otel and break mypy + pytest.
+        run: uv sync --frozen --all-packages
+
+      - name: Ruff lint
+        run: make lint
+
+      - name: Ruff format check
+        run: make fmt-check
+
+      - name: Mypy
+        run: make typecheck
+
+      - name: Pytest with coverage gate
+        run: make test
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ github.run_id }}
+          path: coverage.xml
+          retention-days: 14

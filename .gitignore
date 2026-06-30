@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.python-version
+
+# uv
+.uv-cache/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# mypy / ruff
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local-only working artifacts — never committed to the public repo
+# (Brainstorming specs and implementation plans stay local; ADRs, runbooks,
+# architecture overview, and cost report are public.)
+docs/superpowers/
+
+# Claude Code local state
+.claude/
+
+# Terraform (placeholder for Sprint 4)
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+
+# Node (placeholder for Sprint 3)
+node_modules/
+dist/
+.vite/
+
+# Secrets — fail loudly if anyone tries to commit one
+*.json.key
+.env
+.env.local
+service-account-*.json

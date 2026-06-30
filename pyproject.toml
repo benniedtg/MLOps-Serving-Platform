@@ -1,0 +1,44 @@
+[project]
+name = "mlops-serving-platform"
+version = "0.0.1"
+description = "Portfolio MLOps platform: containerised LLM serving, A/B routing, drift detection, closed-loop reindex on GCP."
+readme = "README.md"
+requires-python = "==3.11.*"
+
+[tool.uv.workspace]
+members = ["packages/*", "services/*", "jobs/*"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]  # handled by formatter
+
+[tool.ruff.lint.isort]
+known-first-party = ["mlops_common", "gateway", "bento_service", "drift_job", "reindex_job", "smoke_job"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_unimported = true
+ignore_missing_imports = true  # GCP SDKs are noisy; we'll tighten per-package later
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "services", "jobs"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
